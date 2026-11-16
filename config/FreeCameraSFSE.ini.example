@@ -1,0 +1,19 @@
+; FreeCameraSFSE: copy to Data\SFSE\Plugins\FreeCameraSFSE.ini
+; Log: Documents\My Games\Starfield\SFSE\Logs\FreeCameraSFSE.log
+;
+; A floating camera that leaves your character exactly as it is, also seated or dancing in furniture.
+; The toggle key detaches the view; meanwhile the game receives no movement or look input.
+; Mouse looks, WASD moves along the view, Space / C go up / down, Shift is 4x faster.
+; Menus (Esc, inventory...) keep working; the camera pauses while the cursor is shown.
+
+[General]
+loglevel = info
+
+[FreeCamera]
+enabled = true
+; a letter, or a virtual-key code (0x24 = Home)
+toggle_key = 0x24
+; metres per second
+speed = 3.0
+; radians per mouse count
+mouse_sensitivity = 0.0025

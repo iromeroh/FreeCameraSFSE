@@ -1,0 +1,4 @@
+build-vs/
+backups/
+__pycache__/
+*.pyc
