@@ -8,8 +8,6 @@ furniture. Vanilla `tfc` feeds movement to the player, which gets them out of fu
 - Settings: `Data\SFSE\Plugins\FreeCameraSFSE.ini` (example in `config/`). Log:
   `Documents\My Games\Starfield\SFSE\Logs\FreeCameraSFSE.log`.
 
-Split out of `player_diving` on 2026-11-16 (the diving mod keeps only its third-person underwater camera hook; its
-dive keys stand down whenever the game's free-camera flag is set). CONFIRMED in game 2026-11-16 as part of that mod.
 
 ## Build, install, retire
 
