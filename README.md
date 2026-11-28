@@ -9,6 +9,8 @@ one doesn't.
 - One key to detach the view and return to it
 - Mouse look and free flight, with a fast mode
 - No movement or look input reaches your character while the camera floats
+- The HUD is hidden while the camera floats (also seated at the helm or in scanner mode) and comes back when you
+  leave it
 - Menus (Esc, inventory, ...) keep working; the camera pauses while a cursor is shown
 - Time keeps running, so scenes and animations go on while you watch
 
@@ -50,6 +52,7 @@ To uninstall, delete those files.
 | `toggle_key` | a letter, or a virtual-key code | `0x24` (Home) |
 | `speed` | flight speed, metres per second | `3.0` |
 | `mouse_sensitivity` | radians per mouse count | `0.0025` |
+| `hide_hud` | hide the HUD while the camera floats (menus and the console still show) | `true` |
 
 Log: `Documents\My Games\Starfield\SFSE\Logs\FreeCameraSFSE.log`
 
@@ -92,6 +95,9 @@ Requirements: Windows, Visual Studio 2022 (Desktop development with C++), CMake 
 3. **Input.** Starfield reads keyboard and mouse only through `GetRawInputData`. An import-table hook hands the game
    zeroed mouse motion and buttons and turns key events into releases, so nothing gets pressed or sticks. Esc, the
    console key, the toggle key and F12 pass through, and everything passes through while a menu shows the cursor.
+4. **HUD.** Hidden the way the console's `ToggleMenus` (`tm`) does it: `UI::ShowMenus` (ID 130443) plus the
+   menus-visible event (ID 130602). It shows again while a menu or the console is up, and is restored
+   to its previous state when the camera returns.
 
 ## License
 

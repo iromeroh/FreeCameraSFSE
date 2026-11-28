@@ -93,6 +93,7 @@ void applyIniConfig()
         else if (key == "toggle_key") c.toggleKey = parseKey(value, c.toggleKey);
         else if (key == "speed") c.speed = parseFloat(value, c.speed, 0.1f, 100.0f);
         else if (key == "mouse_sensitivity") c.mouseSensitivity = parseFloat(value, c.mouseSensitivity, 0.0001f, 0.05f);
+        else if (key == "hide_hud") c.hideHud = parseBool(value);
         else g_logger.warn("Unknown [FreeCamera] key '" + key + "'.");
     }
 }

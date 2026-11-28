@@ -17,3 +17,5 @@ toggle_key = 0x24
 speed = 3.0
 ; radians per mouse count
 mouse_sensitivity = 0.0025
+; hide the HUD while the camera floats (menus and the console still show)
+hide_hud = true

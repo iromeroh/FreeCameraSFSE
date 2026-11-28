@@ -19,6 +19,7 @@ struct Config
     int toggleKey{ 0x24 };          // Home
     float speed{ 3.0f };            // metres per second (Shift x4)
     float mouseSensitivity{ 0.0025f };   // radians per mouse count
+    bool hideHud{ true };           // hide the HUD while the camera floats (menus still show)
 };
 
 bool install(const SFSEInterface* sfse, Logger& logger, const Config& config);

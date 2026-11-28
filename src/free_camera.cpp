@@ -290,6 +290,100 @@ void dumpState(void* state)
     }
 }
 
+// --- HUD visibility (main thread) ---
+// What the console's ToggleMenus (tm) does: UI::ShowMenus(ui, show) (ID 130443) sets UI +0x53A and queues the
+// change for the renderer, then the menus-visible event (ID 130602) goes out on the dispatcher at ID 938533.
+using ShowMenusFn = void (*)(void* ui, bool show);
+using MenusVisibleEventFn = void (*)(void* dispatcher, bool show);
+constexpr std::size_t kMenusVisible = 0x53A;
+
+void* uiSingleton()
+{
+    static REL::Relocation<void**> ui{ REL::ID(937580) };
+    return readPtr(ui.get(), 0);
+}
+
+bool menusVisible()
+{
+    void* ui = uiSingleton();
+    std::uint8_t v = 1;
+    if (ui) {
+        __try {
+            v = *(static_cast<const std::uint8_t*>(ui) + kMenusVisible);
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+        }
+    }
+    return v != 0;
+}
+
+bool callShowMenus(ShowMenusFn show, MenusVisibleEventFn notify, void* ui, void* dispatcher, bool visible)
+{
+    __try {
+        show(ui, visible);
+        if (dispatcher) notify(dispatcher, visible);
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
+void setMenusVisible(bool visible)
+{
+    static REL::Relocation<ShowMenusFn> show{ REL::ID(130443) };
+    static REL::Relocation<MenusVisibleEventFn> notify{ REL::ID(130602) };
+    static REL::Relocation<void**> dispatcher{ REL::ID(938533) };
+    void* ui = uiSingleton();
+    if (!ui || menusVisible() == visible) return;
+    if (!callShowMenus(show.get(), notify.get(), ui, readPtr(dispatcher.get(), 0), visible)) {
+        g_logger->warn("[freecam] showing / hiding the HUD failed");
+    }
+}
+
+bool g_hudWasVisible = true;   // before the camera floated
+bool g_hudHidden = false;      // we hid it
+ULONGLONG g_menuSeen = 0;      // a menu / the console was opened or showed the cursor: when
+
+// diagnostics: which camera state is current, the in-free-camera flag (+0x2E5), first person
+void cameraNow(int& index, std::uint8_t& flag)
+{
+    __try {
+        auto* camera = RE::PlayerCamera::GetSingleton();
+        if (camera) {
+            for (int i = 0; i < static_cast<int>(RE::CameraState::kTotal); ++i) {
+                if (camera->currentState == camera->cameraStates[i]) {
+                    index = i;
+                    break;
+                }
+            }
+            flag = *(reinterpret_cast<const std::uint8_t*>(camera) + 0x2E5);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+}
+
+void cameraReport(const char* tag)
+{
+    int index = -1;
+    std::uint8_t flag = 0xFF;
+    cameraNow(index, flag);
+    char line[160];
+    std::snprintf(line, sizeof(line), "[freecam] %s: camera state %d, free-camera flag %u, first person %s", tag, index,
+                  flag, firstPersonNow() ? "yes" : "no");
+    g_logger->info(line);
+}
+
+ULONGLONG g_reportAt = 0;        // diagnostics: report the camera again a moment after leaving
+
+// While floating: the HUD hidden, except while a menu or the console is up (they would be invisible too).
+void updateHud(bool escape, bool console)
+{
+    if (!g_hudHidden) return;
+    const ULONGLONG now = GetTickCount64();
+    if (escape || console || menuMode()) g_menuSeen = now;
+    const bool show = now - g_menuSeen < 600;
+    setMenusVisible(show);
+}
+
 // --- camera state (main thread) ---
 float g_pos[3]{};
 float g_yaw = 0.0f, g_pitch = 0.0f;
@@ -351,6 +445,11 @@ void start(void* root)
     g_mouseDy = 0;
     g_wroteOnce = false;
     g_prevFirstPerson = firstPersonNow();
+    g_menuSeen = 0;
+    cameraReport("before");
+    g_hudWasVisible = menusVisible();
+    g_hudHidden = g_config.hideHud && g_hudWasVisible;
+    if (g_hudHidden) setMenusVisible(false);
     void* camera = playerCamera();
     const bool switched = camera && setCameraState(camera, kFreeWalk);
     g_statePos = 0;
@@ -435,6 +534,10 @@ void FreeCamera::frame()
     g_lastFrame = now;
     const bool pressed = gameHasFocus() && down(g_config.toggleKey);
     void* root = cameraRoot();
+    if (g_reportAt && now >= g_reportAt) {
+        g_reportAt = 0;
+        cameraReport("1 s after leaving");
+    }
     if (pressed && !wasDown) {
         if (g_active) {
             g_active = false;
@@ -444,12 +547,22 @@ void FreeCamera::frame()
             // keeps routing movement to the camera.
             if (camera) setCameraState(camera, kLeaveFreeCamera);
             if (inFreeWalk()) restoreView(g_prevFirstPerson);
+            if (g_hudHidden) setMenusVisible(g_hudWasVisible);
+            g_hudHidden = false;
             g_logger->info(g_prevFirstPerson ? "[freecam] OFF (back to first person)" : "[freecam] OFF (back to third person)");
+            cameraReport("after leaving");
+            g_reportAt = now + 1000;
         } else if (root) {
             start(root);
         }
     }
     wasDown = pressed;
+    static bool escWas = false, consoleWas = false;
+    const bool focus = gameHasFocus();
+    const bool esc = focus && down(VK_ESCAPE), console = focus && down(VK_OEM_3);
+    if (g_active) updateHud(esc && !escWas, console && !consoleWas);
+    escWas = esc;
+    consoleWas = console;
     if (g_active && root && !menuMode()) {
         step(root, dt);
     }
