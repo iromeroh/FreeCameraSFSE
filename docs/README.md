@@ -34,5 +34,3 @@ INI and log in `backups\retired_<date>_<time>\`.
    pressed, nothing sticks); Esc, the console key, the toggle key and F12 pass through, and everything passes through
    while a menu shows the cursor.
 
-Engine evidence and the dead ends (camera root writes, ForceThirdPerson exit) are in
-`player_diving/research/FINDINGS.md`, section "Floating camera".
