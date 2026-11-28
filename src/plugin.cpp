@@ -1,5 +1,5 @@
 // FreeCameraSFSE: a floating camera that leaves the player exactly as they are (also seated or dancing in furniture).
-// See free_camera.h for how it works and docs/README.md for the engine details.
+// See free_camera.h and README.md for how it works.
 #include "free_camera.h"
 #include "logger.h"
 

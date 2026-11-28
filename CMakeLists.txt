@@ -6,8 +6,9 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# CommonLibSF and the SFSE headers are shared with RadioSFSEPlugin (same as ScreenSFSEPlugin and player_diving).
-set(COMMONLIB_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../RadioSFSEPlugin/external/commonlibsf")
+# Dependencies (see README.md): CommonLibSF and the SFSE sources, by default in external/.
+set(COMMONLIB_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/commonlibsf" CACHE PATH "CommonLibSF checkout")
+set(SFSE_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/external/sfse" CACHE PATH "SFSE source checkout")
 
 set(COMMONLIB_SHARED_SOURCES
     ${COMMONLIB_ROOT}/lib/commonlib-shared/src/REL/IDDB.cpp
@@ -42,7 +43,7 @@ add_library(FreeCameraSFSE SHARED
 
 target_include_directories(FreeCameraSFSE PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/src"
-    "${CMAKE_CURRENT_SOURCE_DIR}/../RadioSFSEPlugin/external/sfse"
+    "${SFSE_ROOT}"
     "${COMMONLIB_ROOT}/include"
     "${COMMONLIB_ROOT}/lib/commonlib-shared/include"
 )

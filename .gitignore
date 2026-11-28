@@ -1,4 +1,11 @@
 build-vs/
-backups/
+external/
 __pycache__/
 *.pyc
+
+# local install / packaging helpers (not part of the build)
+backups/
+tools/
+install.cmd
+retire.cmd
+config/paths.json

@@ -23,9 +23,8 @@ std::atomic<bool> g_active{ false };
 std::atomic<long> g_mouseDx{ 0 };
 std::atomic<long> g_mouseDy{ 0 };
 
-// NiAVObject transforms (research/FINDINGS.md): local rotation rows +0x40 (3 x float4), translate +0x70;
-// world rotation rows +0x80, translate +0xB0. Column-vector convention: columns are the node's axes; the camera
-// looks along its +Y column (the pitch probe confirmed it).
+// NiAVObject transforms: local rotation rows +0x40 (3 x float4), translate +0x70; world rotation rows +0x80,
+// translate +0xB0. Column-vector convention: columns are the node's axes; the camera looks along its +Y column.
 constexpr std::size_t kLocalRot = 0x40, kLocalPos = 0x70, kWorldRot = 0x80, kWorldPos = 0xB0;
 
 // Menus show the mouse cursor; gameplay hides it.
@@ -104,8 +103,8 @@ bool writeFloats(void* base, std::size_t off, const float* in, int n);
 
 // --- scene graph helpers ---
 // CommonLibSF's NiNode::children offset is wrong on 1.16.244. Find the children array structurally: a pointer field
-// of the node whose entries are objects whose parent pointer (NiAVObject +0x38) is this node. The array layout seen
-// so far is BSTArray-like; we only need the data pointer and how many leading entries pass the parent test.
+// of the node whose entries are objects whose parent pointer (NiAVObject +0x38) is this node (a BSTArray-like
+// layout); only the data pointer and how many leading entries pass the parent test are needed.
 constexpr std::size_t kParent = 0x38;
 
 void* readPtr(const void* base, std::size_t off)
@@ -189,7 +188,7 @@ void propagate(void* node, const float rot[3][4], const float pos[3], int depth)
 }
 
 // --- engine camera state ---
-// The renderer follows the active camera state, not the camera root's scene graph (writing those did nothing).
+// The renderer follows the active camera state, not the camera root's scene graph.
 // Vanilla ToggleFlyCam (handler 0x1409FA920 -> 0x1409FA6A0) switches with PlayerCamera::SetCameraState
 // 0x141E8D7B0 = ID 113409 (camera, state, flag) and separately pushes input context 0x13, which is what lets
 // movement reach the player (and exit furniture). We switch the state only: no input context, and our raw-input
@@ -442,7 +441,7 @@ void FreeCamera::frame()
             void* camera = playerCamera();
             // ToggleFreeCameraMode(camera, 0x18) is the exit: it clears the in-free-camera flag (+0x2E5) and restores
             // the previous camera. Any other state while free re-enters free camera with the flag still set, which
-            // keeps routing movement to the camera (the player froze).
+            // keeps routing movement to the camera.
             if (camera) setCameraState(camera, kLeaveFreeCamera);
             if (inFreeWalk()) restoreView(g_prevFirstPerson);
             g_logger->info(g_prevFirstPerson ? "[freecam] OFF (back to first person)" : "[freecam] OFF (back to third person)");

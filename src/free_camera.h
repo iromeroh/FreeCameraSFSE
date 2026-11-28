@@ -10,7 +10,7 @@
 // never sees the input: Starfield reads keyboard and mouse only through Raw Input (GetRawInputData is its only input
 // import), so while the camera floats our import-table wrapper hands the game zeroed mouse motion/buttons and ignored
 // keys (except Esc, the console key, the toggle key and F12), and the camera is driven from the captured mouse motion
-// and the movement keys. The view is written to the player camera's root node every frame.
+// and the movement keys.
 namespace FreeCamera
 {
 struct Config
@@ -23,7 +23,7 @@ struct Config
 
 bool install(const SFSEInterface* sfse, Logger& logger, const Config& config);
 
-// True while the camera floats (the dive keys must not move the player then).
+// True while the camera floats.
 bool active();
 
 // Main-thread task, every frame: toggle key, camera motion, writes.
